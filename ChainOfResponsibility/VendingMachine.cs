@@ -34,11 +34,16 @@ public class VendingMachine
     /// <summary>Seleciona um produto e inicia uma nova compra.</summary>
     public bool CriarCompraESelecProdPorID(int idProduto)
     {
-        var produto = _produtos.Find(prod => prod.Id == idProduto);
-        if (produto is null || produto.QuantidadeEstoque <= 0)
+        return CriarCompraESelecProdPorID(idProduto, out _);
+    }
+
+    public bool CriarCompraESelecProdPorID(int idProduto, out Produto? produtoSelecionado)
+    {
+        produtoSelecionado = _produtos.Find(prod => prod.Id == idProduto);
+        if (produtoSelecionado is null || produtoSelecionado.QuantidadeEstoque <= 0)
             return false;
 
-        CompraAtual = new Transaction(produto.Preco);
+        CompraAtual = new Transaction(produtoSelecionado.Preco);
         return true;
     }
 

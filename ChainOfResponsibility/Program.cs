@@ -30,13 +30,13 @@ public class Program {
 
         int opcaoProduto=LerInteiro("Selecione um produto por ID: ");
 
-        Produto? produtoSelecionado = maquinaVendas.SelectProdPorID(opcaoProduto);
-
-        if (produtoSelecionado is not null) {
-            maquinaVendas.CriarCompra(produtoSelecionado.Id);
+        if (!maquinaVendas.CriarCompraESelecProdPorID(opcaoProduto, out Produto? produtoSelecionado)) {
+            Console.WriteLine("Produto não encontrado ou sem estoque.");
+            return;
         }
 
-        Transaction compraAtual = maquinaVendas.CompraAtual!;
+        Transaction compraAtual = maquinaVendas.CompraAtual
+            ?? throw new InvalidOperationException("A compra não foi iniciada.");
         
         do {
             Console.WriteLine();
@@ -49,10 +49,16 @@ public class Program {
             Console.WriteLine("0 - SAIR");
 
             ENTRADA_MOEDA=LerInteiro("opcao ");
-            
-            if (compraAtual is not null) {
-                maquinaVendas.InserirMoeda(ENTRADA_MOEDA);
+
+            if (ENTRADA_MOEDA == 0)
+                break;
+
+            if (ENTRADA_MOEDA is not (5 or 10 or 25 or 50 or 100)) {
+                Console.WriteLine("Moeda inválida. Escolha uma das denominações exibidas.");
+                continue;
             }
+
+            maquinaVendas.InserirMoeda(ENTRADA_MOEDA);
         } while (ENTRADA_MOEDA != 0);
 
         decimal troco=0.0m;
@@ -65,9 +71,10 @@ public class Program {
         System.Console.Write("TROCO: ");
         if (aceita)
         {
-            if(troco > 0){ System.Console.WriteLine(troco); }
-
-            System.Console.WriteLine($"Produto liberado: {produtoSelecionado}");
+            if(troco > 0){ 
+                Console.WriteLine(troco); 
+            }
+            Console.WriteLine($"Produto liberado: {produtoSelecionado}");
         } 
     }
 }

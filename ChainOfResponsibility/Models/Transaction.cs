@@ -63,7 +63,7 @@ public class Transaction(decimal valorProduto) {
     }
 
     public void AdicionarMoeda(int centavos) {
-        if(centavos is not (5 or 10 or 50 or 100))
+        if(centavos is not (5 or 10 or 25 or 50 or 100))
             throw new ArgumentOutOfRangeException(nameof(centavos));
         
         MoedasInseridas.Add(centavos);

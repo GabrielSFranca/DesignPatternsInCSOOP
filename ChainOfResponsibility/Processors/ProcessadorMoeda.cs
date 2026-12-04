@@ -18,6 +18,7 @@ public abstract class ProcessadorMoeda(decimal valor, int denominacao) : IProces
         if(valor == _valorResponsavel)
         {
             IncrementaUmaUnidadeMoeda();
+            System.Console.WriteLine($" Handler Moeda {_denominacao}, {_valorResponsavel}, prox {_proximo} ");
             return true;
         }
         return _proximo?.Processar(valor, compra) ?? false;
