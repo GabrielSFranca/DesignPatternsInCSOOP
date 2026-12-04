@@ -55,9 +55,9 @@ public class Transaction(decimal valorProduto) {
 
     public bool TransacaoValida() { return ValorInserido >= ValorProduto; }
 
-    public decimal CalcularTroco(decimal valorInserido) {
+    public decimal CalcularTroco() {
         if (TransacaoValida()) 
-            return valorInserido - ValorProduto;
+            return ValorInserido - ValorProduto;
 
         return 0;
     }

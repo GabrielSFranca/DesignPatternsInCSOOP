@@ -9,6 +9,7 @@ public class VendingMachine
     private readonly IProcessadorMoeda _inicioCadeia;
     public List<int> ListaMoedas=new();
     public Transaction? CompraAtual { get; private set; }
+    
     public VendingMachine() {
         _inicioCadeia = CriarCadeiaDeProcessadores();
         CadastrarProduto(new Produto("Coca-Cola", "refrigerante 400ml", 2.99m, 12));

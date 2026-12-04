@@ -1,14 +1,8 @@
 ﻿using ChainOfResponsibility.Models;
 using System.Collections;
 namespace ChainOfResponsibility;
-
 // CLIENT
-class Program {
-    private static readonly List<Produto> _estoqueProdutos=[]; 
-    private static decimal _saldoDisponivelCaixa;
-
-    public Transaction? CompraAtual {get; set;}
-    
+public class Program {
     public static int LerInteiro(string mensagem){
         while (true) {
             Console.Write(mensagem);
@@ -18,27 +12,14 @@ class Program {
                 return valor;
             
             System.Console.WriteLine("Digite uma opcao numerica valida");
-            // Console.Write(mensagem);
-            // string? entrada = Console.ReadLine();
-
-            // if (int.TryParse(entrada, out int valor))
-            //     return valor;
-
-            // Console.WriteLine("Digite uma opção numérica válida.");
+        }
     }
-}
+    public static void Main() {
 
-
-
-    public static void CadastrarProdutoEstoque(Produto produto)
-    {
-        _estoqueProdutos.Add(produto);
-    }
-
-    public static decimal AdicionarSaldo(decimal saldo){ return _saldoDisponivelCaixa+=saldo; }
-    static void Main() {
         var maquinaVendas= new VendingMachine();
+        
         int ENTRADA_MOEDA=1;
+        
         System.Console.WriteLine("========= MAQUINA de VENDAS =======");
         Console.WriteLine("====================================");
         Console.WriteLine("========= PRODUTOS disponiveis ==============");
@@ -48,29 +29,53 @@ class Program {
         }
 
         int opcaoProduto=LerInteiro("Selecione um produto por ID: ");
-        Console.WriteLine("0 - Sair");
 
+        Produto? produtoSelecionado = maquinaVendas.SelectProdPorID(opcaoProduto);
 
-        Produto produtoSelec=maquinaVendas.SelectProdPorID(opcaoProduto);
-
-        if (maquinaVendas.SelectProdPorID(opcaoProduto) is not null) {
-            maquinaVendas.CriarCompra(opcaoProduto);
+        if (produtoSelecionado is not null) {
+            maquinaVendas.CriarCompra(produtoSelecionado.Id);
         }
 
-
-
-
-
-
+        Transaction compraAtual = maquinaVendas.CompraAtual!;
+        
         do {
+            Console.WriteLine();
+            Console.WriteLine("Escolha uma moeda:");
+            Console.WriteLine("100 - R$ 1,00");
+            Console.WriteLine("50 - R$ 0,50");
+            Console.WriteLine("25 - R$ 0,25");
+            Console.WriteLine("10 - R$ 0,10");
+            Console.WriteLine("5 - R$ 0,05");
+            Console.WriteLine("0 - SAIR");
 
-        } while (true);
-        
-        
+            ENTRADA_MOEDA=LerInteiro("opcao ");
+            
+            if (compraAtual is not null) {
+                maquinaVendas.InserirMoeda(ENTRADA_MOEDA);
+            }
+        } while (ENTRADA_MOEDA != 0);
+
+        decimal troco=0.0m;
+        bool aceita=false;
+        if(compraAtual is not null){
+            aceita=compraAtual.TransacaoValida();
+            troco=compraAtual.CalcularTroco();
+        }
+
+        System.Console.Write("TROCO: ");
+        if (aceita)
+        {
+            if(troco > 0){ System.Console.WriteLine(troco); }
+
+            System.Console.WriteLine($"Produto liberado: {produtoSelecionado}");
+        } 
     }
 }
 
 
+    // private static readonly List<Produto> _estoqueProdutos=[]; 
+    // private static decimal _saldoDisponivelCaixa;
+    // public Transaction? CompraAtual {get; set;}
 
         // var cocaCola400ml=new Produto("Coca-Cola", "refrigerante 400ml", 6.00m, 12);
 
